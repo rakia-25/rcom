@@ -166,48 +166,60 @@ body {
       50% { transform: translate(30px, -30px) rotate(5deg); }
     }
     
-    /* Clients Carousel */
-    .clients-carousel {
-      overflow: hidden;
-      background: white;
+    /* Partners Carousel */
+    .clients-carousel-container {
       padding: 2rem 0;
-  }
-  
-  .clients-track {
+      background: white;
+    }
+    
+    .clients-track {
       display: flex;
-      animation: scroll 40s linear infinite;
+      animation: scroll 50s linear infinite;
       width: fit-content;
-  }
-  
-  @keyframes scroll {
+    }
+    
+    .clients-carousel-container:hover .clients-track {
+      animation-play-state: paused;
+    }
+    
+    @keyframes scroll {
       0% { transform: translateX(0); }
       100% { transform: translateX(-50%); }
-  }
-  
-  .client-logo {
-      width: 160px;
-      height: 100px;
-      margin: 0 2rem;
+    }
+    
+    .client-logo {
+      width: 180px;
+      height: 120px;
+      margin: 0 1.5rem;
       display: flex;
       align-items: center;
       justify-content: center;
       background: #f8fafc;
       border-radius: 12px;
-      padding: 1.25rem;
+      padding: 1.5rem;
       border: 1px solid #e2e8f0;
-  }
-  
-  .client-logo img {
+      flex-shrink: 0;
+      transition: all 0.3s ease;
+    }
+    
+    .client-logo:hover {
+      background: white;
+      border-color: #0066A6;
+      box-shadow: 0 4px 12px rgba(0, 102, 166, 0.1);
+      transform: translateY(-4px);
+    }
+    
+    .client-logo img {
       max-width: 100%;
       max-height: 100%;
       object-fit: contain;
-      filter: grayscale(100%) opacity(0.6);
-      transition: filter 0.3s;
-  }
-  
-  .client-logo:hover img {
+      filter: grayscale(100%) opacity(0.7);
+      transition: filter 0.3s ease;
+    }
+    
+    .client-logo:hover img {
       filter: grayscale(0%) opacity(1);
-  }
+    }
   
     
     .glass-effect {

@@ -1,53 +1,120 @@
-body
-{
-    font-family: 'Inter', sans-serif;
+/* ============================================
+   BASE STYLES
+   ============================================ */
+html, body {
+  overflow-x: hidden;  /* Prevent horizontal scroll on mobile */
 }
-    /* Gallery lightbox styles */
-    .lightbox {
-      display: none;
-      position: fixed;
-      z-index: 9999;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      background-color: rgba(0, 0, 0, 0.9);
-      align-items: center;
-      justify-content: center;
-    }
 
-    .lightbox.active {
-      display: flex;
-    }
+body {
+  font-family: 'Inter', sans-serif;
+}
 
-    .lightbox-content {
-      position: relative;
-      max-width: 90%;
-      max-height: 90%;
-    }
+/* ============================================
+   MOBILE MENU STYLES
+   ============================================ */
+/* Icon rotation animation on menu toggle */
+#menu-icon {
+  transition: transform 0.3s ease-in-out;
+}
 
-    .lightbox-image {
-      width: auto;
-      height: auto;
-      max-width: 100%;
-      max-height: 90vh;
-      border-radius: 8px;
-    }
+/* Menu slide-down animation */
+#mobile-menu {
+  animation: slideDown 0.3s ease-out forwards;
+}
 
-    .lightbox-close {
-      position: absolute;
-      top: -40px;
-      right: 0;
-      color: white;
-      font-size: 40px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.3s;
-    }
+/* Menu slide-up animation when hidden */
+#mobile-menu.hidden {
+  animation: slideUp 0.3s ease-out forwards;
+}
 
-    .lightbox-close:hover {
-      color: #6CC6F2;
-    }
+/* Keyframes for menu slide down effect */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Keyframes for menu slide up effect */
+@keyframes slideUp {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* Smooth transitions for menu items */
+#mobile-menu a {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Click/tap visual feedback on menu items */
+#mobile-menu a:active {
+  transform: scale(0.98);
+}
+
+/* ============================================
+   GALLERY LIGHTBOX STYLES
+   ============================================ */
+/* Lightbox container - hidden by default */
+.lightbox {
+  display: none;
+  position: fixed;
+  z-index: 9999;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.9);  /* Dark overlay background */
+  align-items: center;
+  justify-content: center;
+}
+
+/* Show lightbox when active */
+.lightbox.active {
+  display: flex;
+}
+
+/* Lightbox content wrapper */
+.lightbox-content {
+  position: relative;
+  max-width: 90%;
+  max-height: 90%;
+}
+
+/* Lightbox image styling */
+.lightbox-image {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 90vh;  /* Max height is 90% of viewport height */
+  border-radius: 8px;
+}
+
+/* Lightbox close button (X) */
+.lightbox-close {
+  position: absolute;
+  top: -40px;
+  right: 0;
+  color: white;
+  font-size: 40px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+/* Close button hover effect */
+.lightbox-close:hover {
+  color: #6CC6F2;  /* Change to primary light color on hover */
+}
 
     .zoom-icon {
       position: absolute;
@@ -66,7 +133,7 @@ body
     
     .hero-gradient {
       background: linear-gradient(135deg, rgba(98, 120, 192, 0.75) 0%, rgba(123, 167, 238, 0.75) 100%), 
-                  url('../images/n.jpg') center/cover;
+                  url('../images/hero-img.jpg') center/cover;
       background-attachment: fixed;
       position: relative;
       overflow: hidden;

@@ -1,136 +1,169 @@
- // ============================================
-    // SCROLL ANIMATIONS (AOS - Animate On Scroll)
-    // ============================================
-    // Initialize AOS library for scroll-triggered animations
+(function () {
+  'use strict';
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const desktopNavQuery = window.matchMedia('(min-width: 1024px)');
+
+  if (typeof AOS !== 'undefined') {
     AOS.init({
-      duration: 800,      // Animation duration in milliseconds
-      once: true,         // Animation triggers only once per element
-      offset: 50          // Trigger animation 50px before element enters viewport
+      duration: prefersReducedMotion ? 0 : 800,
+      once: true,
+      offset: 50,
+      disable: prefersReducedMotion
+    });
+  }
+
+  const menuBtn = document.getElementById('menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const menuIconPath = document.querySelector('#menu-icon path');
+  const header = document.querySelector('header');
+  const ICON_CLOSED = 'M4 6h16M4 12h16M4 18h16';
+  const ICON_OPEN = 'M6 18L18 6M6 6l12 12';
+
+  const syncHeaderHeight = () => {
+    if (!header) return;
+    const height = Math.ceil(header.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--header-height', height + 'px');
+  };
+
+  const closeMobileMenu = () => {
+    if (!menuBtn || !mobileMenu) return;
+    mobileMenu.classList.add('hidden');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    if (menuIconPath) menuIconPath.setAttribute('d', ICON_CLOSED);
+    document.body.classList.remove('overflow-hidden');
+  };
+
+  const openMobileMenu = () => {
+    if (!menuBtn || !mobileMenu) return;
+    syncHeaderHeight();
+    mobileMenu.classList.remove('hidden');
+    menuBtn.setAttribute('aria-expanded', 'true');
+    if (menuIconPath) menuIconPath.setAttribute('d', ICON_OPEN);
+    document.body.classList.add('overflow-hidden');
+  };
+
+  syncHeaderHeight();
+  window.addEventListener('resize', () => {
+    syncHeaderHeight();
+    if (desktopNavQuery.matches) closeMobileMenu();
+  });
+
+  if (typeof desktopNavQuery.addEventListener === 'function') {
+    desktopNavQuery.addEventListener('change', (event) => {
+      if (event.matches) closeMobileMenu();
+    });
+  }
+
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.contains('hidden');
+      if (isHidden) openMobileMenu();
+      else closeMobileMenu();
     });
 
-    // ============================================
-    // DOM ELEMENTS CACHING
-    // ============================================
-    // Cache frequently used DOM elements to avoid multiple queries
-    const menuBtn = document.getElementById('menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
-    const menuIcon = document.getElementById('menu-icon');
-    const header = document.querySelector('header');
-    const anchorLinks = document.querySelectorAll('a[href^="#"]');
-    
-    // ============================================
-    // MOBILE MENU FUNCTIONALITY
-    // ============================================
-    // Toggle mobile menu visibility with animation and accessibility updates
-    if (menuBtn && mobileMenu) {
-      // Helper function to toggle menu state
-      const toggleMenu = (show) => {
-        if (show) {
-          mobileMenu.classList.remove('hidden');
-          menuBtn.setAttribute('aria-expanded', 'true');
-          if (menuIcon) menuIcon.style.transform = 'rotate(90deg)';
-        } else {
-          mobileMenu.classList.add('hidden');
-          menuBtn.setAttribute('aria-expanded', 'false');
-          if (menuIcon) menuIcon.style.transform = 'rotate(0deg)';
-        }
-      };
+    document.addEventListener('click', (e) => {
+      if (
+        !mobileMenu.contains(e.target) &&
+        !menuBtn.contains(e.target) &&
+        !mobileMenu.classList.contains('hidden')
+      ) {
+        closeMobileMenu();
+      }
+    });
+  }
 
-      // Toggle menu on button click
-      menuBtn.addEventListener('click', () => {
-        const isHidden = mobileMenu.classList.contains('hidden');
-        toggleMenu(isHidden);
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', function (e) {
+      const targetId = this.getAttribute('href');
+      if (!targetId || targetId === '#') return;
+
+      const target = document.querySelector(targetId);
+      if (!target) return;
+
+      e.preventDefault();
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start'
       });
-      
-      // Close menu when clicking outside (prevent event bubbling from menu items)
-      document.addEventListener('click', (e) => {
-        if (!mobileMenu.contains(e.target) && !menuBtn.contains(e.target) && !mobileMenu.classList.contains('hidden')) {
-          toggleMenu(false);
-        }
+      closeMobileMenu();
+    });
+  });
+
+  let scrollTimeout;
+  window.addEventListener('scroll', () => {
+    if (scrollTimeout) return;
+    scrollTimeout = setTimeout(() => {
+      if (header) {
+        header.classList.toggle('shadow-lg', window.scrollY > 50);
+      }
+      scrollTimeout = null;
+    }, 100);
+  }, { passive: true });
+
+  const Lightbox = (() => {
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImage = document.getElementById('lightbox-image');
+    const closeBtn = document.getElementById('lightbox-close');
+    let lastFocus = null;
+
+    const close = () => {
+      if (!lightbox) return;
+      lightbox.classList.remove('active');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (lastFocus) lastFocus.focus();
+    };
+
+    const open = (imageSrc, altText) => {
+      if (!lightbox || !lightboxImage) return;
+      lastFocus = document.activeElement;
+      lightboxImage.src = imageSrc;
+      lightboxImage.alt = altText || 'Image agrandie';
+      lightbox.classList.add('active');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      if (closeBtn) closeBtn.focus();
+    };
+
+    if (lightbox) {
+      lightbox.setAttribute('role', 'dialog');
+      lightbox.setAttribute('aria-modal', 'true');
+      lightbox.setAttribute('aria-hidden', 'true');
+      lightbox.setAttribute('aria-label', 'Aperçu de la réalisation');
+
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) close();
       });
     }
 
-    // ============================================
-    // SMOOTH SCROLL NAVIGATION
-    // ============================================
-    // Handle smooth scrolling for anchor links and auto-close mobile menu
-    anchorLinks.forEach(anchor => {
-      anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const targetId = this.getAttribute('href');
-        const target = document.querySelector(targetId);
-        
-        if (target) {
-          // Smooth scroll to target section
-          target.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start'
-          });
-          
-          // Auto-close mobile menu after navigation
-          if (menuBtn && mobileMenu && !mobileMenu.classList.contains('hidden')) {
-            mobileMenu.classList.add('hidden');
-            menuBtn.setAttribute('aria-expanded', 'false');
-            if (menuIcon) menuIcon.style.transform = 'rotate(0deg)';
-          }
+    if (closeBtn) {
+      closeBtn.addEventListener('click', close);
+    }
+
+    document.querySelectorAll('[data-lightbox-src]').forEach((item) => {
+      const openFromItem = () => {
+        open(item.getAttribute('data-lightbox-src'), item.querySelector('img')?.alt);
+      };
+
+      item.addEventListener('click', openFromItem);
+      item.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openFromItem();
         }
       });
     });
 
-    // ============================================
-    // NAVBAR SCROLL EFFECT (Throttled)
-    // ============================================
-    // Add shadow to header when page is scrolled down (performance optimized with throttle)
-    let scrollTimeout;
-    const throttleScroll = () => {
-      if (scrollTimeout) return;
-      scrollTimeout = setTimeout(() => {
-        if (header) {
-          if (window.scrollY > 50) {
-            header.classList.add('shadow-lg');
-          } else {
-            header.classList.remove('shadow-lg');
-          }
-        }
-        scrollTimeout = null;
-      }, 100);
-    };
-    window.addEventListener('scroll', throttleScroll);
-
-    // ============================================
-    // LIGHTBOX MODULE (Gallery)
-    // ============================================
-    // Encapsulated lightbox module using IIFE pattern
-    const Lightbox = (() => {
-      const lightbox = document.getElementById('lightbox');
-      const lightboxImage = document.getElementById('lightbox-image');
-
-      return {
-        // Open lightbox with image
-        open: (imageSrc) => {
-          if (lightbox && lightboxImage) {
-            lightboxImage.src = imageSrc;
-            lightbox.classList.add('active');
-            document.body.style.overflow = 'hidden';  // Prevent body scrolling
-          }
-        },
-        // Close lightbox
-        close: () => {
-          if (lightbox) {
-            lightbox.classList.remove('active');
-            document.body.style.overflow = 'auto';   // Restore body scrolling
-          }
-        }
-      };
-    })();
-
-    // Expose lightbox functions globally for inline onclick handlers in HTML
-    window.openLightbox = Lightbox.open;
-    window.closeLightbox = Lightbox.close;
-    
-    // Close lightbox when pressing Escape key
-    document.addEventListener('keydown', function(event) {
-      if (event.key === 'Escape') {
-        Lightbox.close();
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && lightbox?.classList.contains('active')) {
+        close();
       }
     });
+
+    return { open, close };
+  })();
+
+  window.openLightbox = Lightbox.open;
+  window.closeLightbox = Lightbox.close;
+})();
